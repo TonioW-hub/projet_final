@@ -129,4 +129,4 @@ projet_final/
 
 ## Équipe
 
-Antoine WEISS, Michaël ROMARY et Elloi OZANNE
+Antoine WEISS, Michaël ROMARY et Eloi OZANNE
