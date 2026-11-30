@@ -188,6 +188,7 @@ def windows_logs_to_txt() -> list[Path]:
 # ===========================================================================
 # Linux
 # ===========================================================================
+
 def iter_journald_lines(raw_lines: Iterable[str]) -> Iterator[str]:
     """Générateur : transforme chaque événement JSON de journald en ligne texte."""
     for raw in raw_lines:
