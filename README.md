@@ -129,4 +129,4 @@ projet_final/
 
 ## Équipe
 
-[à compléter : membres de l'équipe et répartition du travail]
+Antoine WEISS, Michaël ROMARY et Eloi OZANE
