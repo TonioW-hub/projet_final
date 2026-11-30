@@ -1,17 +1,8 @@
-import json
-import platform
-import shutil
-import subprocess
 from collections.abc import Iterable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
-from evtx import PyEvtxParser
 
-# ===========================================================================
-# 3. Lecture des .txt (générateurs)
-# ===========================================================================
 def read_txt(path: Path) -> Iterator[str]:
     """Générateur : lit un fichier .txt ligne par ligne, à la demande."""
     with path.open(encoding="utf-8", errors="replace") as file:
