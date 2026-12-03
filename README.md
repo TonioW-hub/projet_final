@@ -1,6 +1,6 @@
 # projet_final
 
-Projet final de Python (ING3 APP, ECE) [à compléter : consigne du projet et objectif global de l'outil].
+Projet final de Python (ING3 APP, ECE).
 
 Pour l'instant le programme récupère les journaux d'événements du PC sur lequel il est lancé (Windows ou Linux) et les convertit en fichiers .txt dans le dossier `data/`, avec un événement par ligne, pour pouvoir ensuite les traiter avec les modules suivants.
 
@@ -12,10 +12,10 @@ Le projet est découpé en 4 modules et seul le module 1 contient du code pour l
 |---|---|---|---|
 | 1 | `recup_logs.py` | Récupération des journaux du PC en .txt | Fonctionnel |
 | 1 | `logs_1.py` | Lecture des .txt ligne par ligne avec des générateurs | Écrit, pas encore appelé depuis `main.py` |
-| 1 | `logs_2.py`, `parsing_modelisation.py` | [à compléter] | Fichiers vides |
-| 2 | `analyse.py`, `filtrage.py`, `normalisation.py` | [à compléter] | Fichiers vides |
-| 3 | `accumulation_dynamique.py`, `flux_et_boucles.py`, `gestion_des_ensembles.py` | [à compléter] | Fichiers vides |
-| 4 | `flexible_rule_engine.py` | [à compléter] | Fichier vide |
+| 1 | `logs_2.py`, `parsing_modelisation.py` |
+| 2 | `analyse.py`, `filtrage.py`, `normalisation.py` |
+| 3 | `accumulation_dynamique.py`, `flux_et_boucles.py`, `gestion_des_ensembles.py` |
+| 4 | `flexible_rule_engine.py` |
 
 ## Fonctionnement du module 1
 
@@ -129,4 +129,4 @@ projet_final/
 
 ## Équipe
 
-[à compléter : membres de l'équipe et répartition du travail]
+Antoine WEISS, Michaël ROMARY et Eloi OZANNE
