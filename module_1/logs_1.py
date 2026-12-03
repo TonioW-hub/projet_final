@@ -1,5 +1,5 @@
 def ligneByLigne(PATH):
-    with open(PATH, "r") as f:
+    with open(PATH, "r", encoding="utf-8") as f:
         for ligne in f:
             yield ligne.rstrip("\n")
             
@@ -9,8 +9,11 @@ def multiLignes(PATH, n):
             if i >= n:
                 break
             yield ligne.rstrip("\n")
-            
-            
+
+def lire_plusieurs(chemins):
+    for chemin in chemins:
+        yield from ligneByLigne(chemin)
+
 def multiFichiers(PATHS, n):
     for path in PATHS:
         yield from multiLignes(path, n)
