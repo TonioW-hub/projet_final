@@ -1,2 +1,4 @@
 data
-env/pyvenv.cfg
+env
+venv
+.venv
