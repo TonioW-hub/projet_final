@@ -14,5 +14,3 @@ def filtrer_logs(logs):
         and source_valide(log),
         logs
     )
-
-
