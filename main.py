@@ -7,116 +7,52 @@ from module_1.logs_1 import choixFichier
 
 txt_files = list(export_pc_logs())
 
-choixFichier(txt_files)
-
-
 # Importation des fonctions du module 2
 from module_2.filtrage import filtrer_logs
 from module_2.normalisation import normalisation_logs
 from module_2.analyse import analyser_structure
 
+# Importation de la fonction du module 3
+from module_3.gestion_des_ensembles import ip_error
+from module_3.accumulation_dynamique import compter_occurrences, afficher_compteurs
+from module_3.flux_et_boucles import detecter_force_brute, afficher_resultats
 
 
-# Données de test
+
 logs_tests = [
-    {
-        "horodatage": "2026-12-03T08:15:00",
-        "niveau": "INFO",
-        "source": "System",
-        "evenement": "6005",
-        "utilisateur": "admin",
-        "message": "Démarrage du système",
-        "connexion": ("192.168.1.10", "443")
-    },
-    {
-        "horodatage": "2026-12-03T08:20:00",
-        "niveau": "ERROR",
-        "source": "Security",
-        "evenement": "4625",
-        "utilisateur": "user1",
-        "message": "Échec de connexion",
-        "connexion": ("192.168.1.15", "22")
-    },
-    {
-        "horodatage": "2026-12-03T08:25:00",
-        "niveau": "WARNING",
-        "source": "Application",
-        "evenement": "1001",
-        "utilisateur": "user2",
-        "message": "Application ayant rencontré un problème",
-        "connexion": ("192.168.1.20", None)
-    },
-    {
-        "horodatage": "2026-12-03T08:30:00",
-        "niveau": "CRITICAL",
-        "source": "Security",
-        "evenement": "4625",
-        "utilisateur": "admin",
-        "message": "Multiples tentatives de connexion échouées",
-        "connexion": ("10.0.0.5", "3389")
-    },
-    {
-        "horodatage": "2026-12-03T08:35:00",
-        "niveau": "INFO",
-        "source": "System",
-        "evenement": "6006",
-        "utilisateur": None,
-        "message": "Arrêt du système",
-        "connexion": (None, None)
-    },
-    {
-        "horodatage": "2026-12-03T08:40:00",
-        "niveau": "ERROR",
-        "source": "Application",
-        "evenement": "1002",
-        "utilisateur": "user3",
-        "message": "Erreur applicative",
-        "connexion": (None, None)
-    },
-    {
-        "horodatage": "2026-12-03T08:45:00",
-        "niveau": "INFO",
-        "source": "System",
-        "message": "Événement système simplifié"
-    },
-    {
-        "horodatage": "2026-12-03T08:50:00",
-        "niveau": "UNKNOWN",
-        "source": "System",
-        "evenement": "9999",
-        "utilisateur": "user4",
-        "message": "Événement inconnu",
-        "connexion": ("192.168.1.40", "443")
-    }
+    # Cas 1 - FORTE : 5 échecs en 40 secondes depuis 10.0.0.5
+    {"horodatage": "2026-12-03T10:00:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "root", "message": "Échec de connexion", "connexion": ("10.0.0.5", "22")},
+    {"horodatage": "2026-12-03T10:00:10", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "root", "message": "Échec de connexion", "connexion": ("10.0.0.5", "22")},
+    {"horodatage": "2026-12-03T10:00:20", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "root", "message": "Échec de connexion", "connexion": ("10.0.0.5", "22")},
+    {"horodatage": "2026-12-03T10:00:30", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "root", "message": "Échec de connexion", "connexion": ("10.0.0.5", "22")},
+    {"horodatage": "2026-12-03T10:00:40", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "root", "message": "Échec de connexion", "connexion": ("10.0.0.5", "22")},
+
+    # Cas 2 - FAIBLE : 5 échecs en 8 minutes depuis 192.168.1.15
+    {"horodatage": "2026-12-03T11:00:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user1", "message": "Échec de connexion", "connexion": ("192.168.1.15", "22")},
+    {"horodatage": "2026-12-03T11:02:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user1", "message": "Échec de connexion", "connexion": ("192.168.1.15", "22")},
+    {"horodatage": "2026-12-03T11:04:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user1", "message": "Échec de connexion", "connexion": ("192.168.1.15", "22")},
+    {"horodatage": "2026-12-03T11:06:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user1", "message": "Échec de connexion", "connexion": ("192.168.1.15", "22")},
+    {"horodatage": "2026-12-03T11:08:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user1", "message": "Échec de connexion", "connexion": ("192.168.1.15", "22")},
+
+    # Cas 3 - RIEN : 5 échecs étalés sur 40 minutes depuis 192.168.1.20
+    {"horodatage": "2026-12-03T12:00:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user2", "message": "Échec de connexion", "connexion": ("192.168.1.20", "22")},
+    {"horodatage": "2026-12-03T12:10:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user2", "message": "Échec de connexion", "connexion": ("192.168.1.20", "22")},
+    {"horodatage": "2026-12-03T12:20:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user2", "message": "Échec de connexion", "connexion": ("192.168.1.20", "22")},
+    {"horodatage": "2026-12-03T12:30:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user2", "message": "Échec de connexion", "connexion": ("192.168.1.20", "22")},
+    {"horodatage": "2026-12-03T12:40:00", "niveau": "WARNING", "source": "Security", "evenement": "4625", "utilisateur": "user2", "message": "Échec de connexion", "connexion": ("192.168.1.20", "22")},
+
+    # Cas 4 - IGNORÉ : connexion réussie (4624), ne compte pas comme un échec
+    {"horodatage": "2026-12-03T13:00:00", "niveau": "INFO", "source": "Security", "evenement": "4624", "utilisateur": "admin", "message": "Connexion réussie", "connexion": ("192.168.1.10", "22")},
 ]
 
+    
+liste_ip = ip_error(logs_tests)
 
+for ip in liste_ip:
+    print(f"Adresse IP trouvée : {ip}")
+    
 
-# TEST 1 : FILTRAGE
-print("\n========== FILTRAGE ==========")
+afficher_compteurs(compter_occurrences(logs_tests))
 
-logs_filtres = filtrer_logs(iter(logs_tests))
-
-for log in logs_filtres:
-    print(log)
-
-
-# TEST 2 : NORMALISATION
-print("\n========== NORMALISATION ==========")
-
-# On recrée l'itérateur car celui du filtrage a été consommé
-logs_filtres = filtrer_logs(iter(logs_tests))
-
-logs_normalises = list(normalisation_logs(logs_filtres))
-
-for log in logs_normalises:
-    print(log)
-
-
-# TEST 3 : ANALYSE DES STRUCTURES
-print("\n========== ANALYSE DES STRUCTURES ==========")
-
-resultats = list(map(analyser_structure, logs_normalises))
-
-for resultat in resultats:
-    print(resultat)
+print("\nRésultats de la détection de force brute :")
+afficher_resultats(detecter_force_brute(logs_tests))

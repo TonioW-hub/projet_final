@@ -11,7 +11,3 @@ def filtrer_logs(logs):
                     and niveau_valide(log) 
                     and source_valide(log) 
                     and user_id_valide(log), logs)
-
-
-
-
