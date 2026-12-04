@@ -15,13 +15,3 @@ def parsing_fichiers(chemin):
     for ligne in lire_plusieurs(chemin):
         yield parsing_ligne(ligne)
 
-
-
-
-dossier = "data"
-fichiers = [os.path.join(dossier, nom) for nom in sorted(os.listdir(dossier)) if nom.endswith(".txt")]
-
-for i, log in enumerate(parsing_fichiers(fichiers)):
-    print(log)
-    if i == 9:
-        break

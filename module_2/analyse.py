@@ -1,5 +1,4 @@
 #Analyser les structures pour router les logs selon leur format
-from unittest import case
 
 
 def analyser_structure(element):
