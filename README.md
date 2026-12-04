@@ -2,7 +2,7 @@
 
 Projet final de Python (ING3 APP, ECE).
 
-Pour l'instant le programme récupère les journaux d'événnts du PC sur lequel il est lancé (Windows ou Linux) et les convertit en fichiers .txt dans le dossier `data/`, avec un événement par ligne, pour pouvoir ensuite les traiter avec les modules suivants.
+Pour l'instant le programme récupère les journaux d'événements du PC sur lequel il est lancé (Windows ou Linux) et les convertit en fichiers .txt dans le dossier `data/`, avec un événement par ligne, pour pouvoir ensuite les traiter avec les modules suivants.
 
 ## Avancement
 
