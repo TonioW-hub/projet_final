@@ -1,3 +1,5 @@
+from module_1.logs_1 import lire_plusieurs
+
 def parsing_ligne(ligne):
     part=ligne.split(" | ")
     if (len(part) != 8):
@@ -8,5 +10,13 @@ def parsing_ligne(ligne):
     dictionnaire["connexion"] = (dictionnaire.pop("ip"), dictionnaire.pop("port"))
     return dictionnaire
 
-def parsing_fichier(chemin):
-    
+def parsing_fichiers(chemin):
+    for ligne in lire_plusieurs(chemin):
+        yield parsing_ligne(ligne)
+
+
+if __name__ == "__main__":
+    for i, log in enumerate(parsing_fichiers(["data/journal.txt"])):
+        print(log)
+        if i == 9:
+            break
