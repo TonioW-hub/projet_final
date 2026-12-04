@@ -7,11 +7,12 @@ source_valide = lambda log: log.get("source")
 user_id_valide = lambda log: log.get("utilisateur")
 
 def filtrer_logs(logs):
-    return filter( lambda log: date_valide(log) 
-                    and niveau_valide(log) 
-                    and source_valide(log) 
-                    and user_id_valide(log), logs)
-
-
+    return filter(
+        lambda log: isinstance(log, dict)
+        and date_valide(log)
+        and niveau_valide(log)
+        and source_valide(log),
+        logs
+    )
 
 

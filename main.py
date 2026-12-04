@@ -1,122 +1,84 @@
-
 import sys
 sys.dont_write_bytecode = True
 
+# ==========================
+# IMPORTS MODULE 1
+# ==========================
+
 from module_1.recup_logs import export_pc_logs
-from module_1.logs_1 import choixFichier
-
-txt_files = list(export_pc_logs())
-
-choixFichier(txt_files)
+from module_1.logs_1 import ligneByLigne, choixFichier
+from module_1.parsing_modelisation import parsing_ligne
 
 
-# Importation des fonctions du module 2
+# ==========================
+# IMPORTS MODULE 2
+# ==========================
+
 from module_2.filtrage import filtrer_logs
 from module_2.normalisation import normalisation_logs
 from module_2.analyse import analyser_structure
 
 
+# ==========================
+# MODULE 1 : RÉCUPÉRATION
+# ==========================
 
-# Données de test
-logs_tests = [
-    {
-        "horodatage": "2026-12-03T08:15:00",
-        "niveau": "INFO",
-        "source": "System",
-        "evenement": "6005",
-        "utilisateur": "admin",
-        "message": "Démarrage du système",
-        "connexion": ("192.168.1.10", "443")
-    },
-    {
-        "horodatage": "2026-12-03T08:20:00",
-        "niveau": "ERROR",
-        "source": "Security",
-        "evenement": "4625",
-        "utilisateur": "user1",
-        "message": "Échec de connexion",
-        "connexion": ("192.168.1.15", "22")
-    },
-    {
-        "horodatage": "2026-12-03T08:25:00",
-        "niveau": "WARNING",
-        "source": "Application",
-        "evenement": "1001",
-        "utilisateur": "user2",
-        "message": "Application ayant rencontré un problème",
-        "connexion": ("192.168.1.20", None)
-    },
-    {
-        "horodatage": "2026-12-03T08:30:00",
-        "niveau": "CRITICAL",
-        "source": "Security",
-        "evenement": "4625",
-        "utilisateur": "admin",
-        "message": "Multiples tentatives de connexion échouées",
-        "connexion": ("10.0.0.5", "3389")
-    },
-    {
-        "horodatage": "2026-12-03T08:35:00",
-        "niveau": "INFO",
-        "source": "System",
-        "evenement": "6006",
-        "utilisateur": None,
-        "message": "Arrêt du système",
-        "connexion": (None, None)
-    },
-    {
-        "horodatage": "2026-12-03T08:40:00",
-        "niveau": "ERROR",
-        "source": "Application",
-        "evenement": "1002",
-        "utilisateur": "user3",
-        "message": "Erreur applicative",
-        "connexion": (None, None)
-    },
-    {
-        "horodatage": "2026-12-03T08:45:00",
-        "niveau": "INFO",
-        "source": "System",
-        "message": "Événement système simplifié"
-    },
-    {
-        "horodatage": "2026-12-03T08:50:00",
-        "niveau": "UNKNOWN",
-        "source": "System",
-        "evenement": "9999",
-        "utilisateur": "user4",
-        "message": "Événement inconnu",
-        "connexion": ("192.168.1.40", "443")
-    }
-]
+print("\n========== RÉCUPÉRATION DES LOGS ==========")
+
+txt_files = list(export_pc_logs())
+
+if not txt_files:
+    print("Aucun fichier disponible.")
+    sys.exit()
+
+chemin = choixFichier(txt_files)
+
+if chemin is None:
+    print("Arrêt du programme.")
+    sys.exit()
 
 
+# ==========================
+# MODULE 1 : LECTURE ET PARSING
+# ==========================
 
-# TEST 1 : FILTRAGE
+print("\n========== LECTURE ET PARSING ==========")
+
+# Lecture des lignes du fichier
+lignes = ligneByLigne(chemin)
+
+# Transformation des lignes brutes en dictionnaires
+logs = map(parsing_ligne, lignes)
+
+
+# ==========================
+# MODULE 2 : FILTRAGE
+# ==========================
+
 print("\n========== FILTRAGE ==========")
 
-logs_filtres = filtrer_logs(iter(logs_tests))
-
-for log in logs_filtres:
-    print(log)
+logs_filtres = filtrer_logs(logs)
 
 
-# TEST 2 : NORMALISATION
+# ==========================
+# MODULE 2 : NORMALISATION
+# ==========================
+
 print("\n========== NORMALISATION ==========")
 
-# On recrée l'itérateur car celui du filtrage a été consommé
-logs_filtres = filtrer_logs(iter(logs_tests))
-
-logs_normalises = list(normalisation_logs(logs_filtres))
-
-for log in logs_normalises:
-    print(log)
+logs_normalises = normalisation_logs(logs_filtres)
 
 
-# TEST 3 : ANALYSE DES STRUCTURES
+# ==========================
+# MODULE 2 : ANALYSE DES STRUCTURES
+# ==========================
+
 print("\n========== ANALYSE DES STRUCTURES ==========")
 
-resultats = list(map(analyser_structure, logs_normalises))
+resultats = map(analyser_structure, logs_normalises)
 
 for resultat in resultats:
-    print(resultat)
+    if resultat is not None:
+        print(resultat)
+
+print("\n========== FIN DU TRAITEMENT ==========")

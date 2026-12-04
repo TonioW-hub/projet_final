@@ -1,4 +1,7 @@
 #Analyser les structures pour router les logs selon leur format
+from unittest import case
+
+
 def analyser_structure(element):
 
     match element:
@@ -18,14 +21,14 @@ def analyser_structure(element):
                 "evenement": evenement
             }
 
-        # Cas 3 : dictionnaire contenant une connexion
-        case {"connexion": (ip, port)} as log:
+    # Cas 3 : dictionnaire contenant une connexion
+        case {"connexion": (ip, port)} as log if ip is not None or port is not None:
             return {
                 "type": "connexion",
                 "contenu": log,
                 "ip": ip,
                 "port": port
-            }
+      }
 
         # Cas 4 : dictionnaire classique
         case dict() as log:
