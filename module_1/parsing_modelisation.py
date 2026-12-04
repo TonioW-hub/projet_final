@@ -1,4 +1,5 @@
 from module_1.logs_1 import lire_plusieurs
+import os
 
 def parsing_ligne(ligne):
     part=ligne.split(" | ")
@@ -15,8 +16,12 @@ def parsing_fichiers(chemin):
         yield parsing_ligne(ligne)
 
 
-if __name__ == "__main__":
-    for i, log in enumerate(parsing_fichiers(["data/journal.txt"])):
-        print(log)
-        if i == 9:
-            break
+
+
+dossier = "data"
+fichiers = [os.path.join(dossier, nom) for nom in sorted(os.listdir(dossier)) if nom.endswith(".txt")]
+
+for i, log in enumerate(parsing_fichiers(fichiers)):
+    print(log)
+    if i == 9:
+        break
