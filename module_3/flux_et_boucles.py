@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 
-def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fenetre_longue=timedelta(minutes=10)):
+def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fenetre_longue=timedelta(minutes=10),**kwargs):
     
     """Classe chaque IP selon le temps qu'elle met à faire `seuil` échecs de connexion."""
     
