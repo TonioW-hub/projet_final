@@ -1,17 +1,17 @@
-def detecter_erreurs(logs):
+def detecter_erreurs(logs, **kwargs):
     erreurs = []
+    niveaux = kwargs.get("niveaux", ["ERROR", "CRITICAL"])
     for log in logs:
-        if log.get("niveau")=="ERROR" or log.get("niveau")=="CRITICAL":
+        if log.get("niveau") in niveaux:
             erreurs.append(log)
     return erreurs
 
 def apply_security_rules(*args,**kwargs):
-    logs = kwargs["logs"]
+    logs = kwargs.pop("logs")
     final_result ={}
     for rule in args:
-        resultat=rule(logs)
-        if resultat:
-            final_result[rule.__name__] = resultat
+        resultat=rule(logs, **kwargs)
+        final_result[rule.__name__] = resultat
     return final_result
 
 if __name__ == "__main__":
@@ -21,6 +21,6 @@ if __name__ == "__main__":
         {"niveau": "CRITICAL", "message": "crash"},
     ]
     
-    result = apply_security_rules(detecter_erreurs, logs=logs_test, seuil=5)
+    result = apply_security_rules(detecter_erreurs, logs=logs_test, niveaux=["CRITICAL"])
     print(result)
 
