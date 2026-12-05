@@ -35,6 +35,8 @@ from module_4.flexible_rule_engine import (
     detecter_blacklists,
 )
 
+from module_4.audit import audit
+
 
 # ##########################################################
 # PARTIE 1 : TRAITEMENT DES VRAIS LOGS DU PC (modules 1 et 2)
@@ -178,5 +180,8 @@ for nom_regle, resultat in resultats_regles.items():
             afficher_resultats(resultat)
         case _:
             print(f"  {resultat}")
+
+#audit des variables globales de main.py
+audit(globals(), "variables globales de main.py")
 
 print("\n========== FIN DU TRAITEMENT ==========")
