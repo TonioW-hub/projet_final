@@ -7,10 +7,12 @@ def detecter_erreurs(logs):
 
 def apply_security_rules(*args,**kwargs):
     logs = kwargs["logs"]
+    final_result ={}
     for rule in args:
         resultat=rule(logs)
         if resultat:
-            print(f"Security rule {rule.__name__} triggered for log: {resultat}")
+            final_result[rule.__name__] = resultat
+    return final_result
 
 if __name__ == "__main__":
     logs_test = [
@@ -19,5 +21,6 @@ if __name__ == "__main__":
         {"niveau": "CRITICAL", "message": "crash"},
     ]
     
-    apply_security_rules(detecter_erreurs, logs=logs_test, seuil=5)
+    result = apply_security_rules(detecter_erreurs, logs=logs_test, seuil=5)
+    print(result)
 
