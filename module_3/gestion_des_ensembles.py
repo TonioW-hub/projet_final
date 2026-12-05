@@ -17,7 +17,6 @@ def ip_error(logs, graine: int = 42):
         if ip is None:
             continue  # On ignore les logs sans IP
         ip_erreurs.add(ip)
-
     return ip_erreurs
 
 

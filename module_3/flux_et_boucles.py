@@ -2,10 +2,9 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 
-def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fenetre_longue=timedelta(minutes=10),**kwargs):
-    
+def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fenetre_longue=timedelta(minutes=10), **kwargs):
     """Classe chaque IP selon le temps qu'elle met à faire `seuil` échecs de connexion."""
-    
+
     # On regroupe les dates d'échec (4625) par IP
     echecs = defaultdict(list)
     for log in logs:
@@ -33,7 +32,6 @@ def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fen
         else:
             print(f"[+] {ip} : analyse complète, pas d'attaque rapide détectée")
         resultats[ip] = niveau
-
     return resultats
 
 

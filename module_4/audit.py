@@ -1,4 +1,4 @@
-def audit(variables,titre):
+def audit(variables, titre):
     with open("audit_report.txt", "a", encoding="utf-8") as f:
         f.write(f"---- {titre} ----\n")
         for key, value in variables.items():

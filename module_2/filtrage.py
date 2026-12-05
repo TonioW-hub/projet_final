@@ -1,10 +1,12 @@
 
-#données d'entree sont un itérateur de log dans le projet final 
+# données d'entree sont un itérateur de log dans le projet final
 
 date_valide = lambda log: bool(log.get("horodatage"))
-niveau_valide = lambda log: log.get("niveau") in ["ERROR", "INFO", "WARNING", "CRITICAL"]
+niveau_valide = lambda log: log.get("niveau") in ["ERROR", "INFO", "WARNING",
+                                                  "CRITICAL"]
 source_valide = lambda log: log.get("source")
 user_id_valide = lambda log: log.get("utilisateur")
+
 
 def filtrer_logs(logs):
     return filter(

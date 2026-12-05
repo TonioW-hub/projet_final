@@ -22,7 +22,8 @@ from module_2.analyse import analyser_structure
 # ==========================
 
 from module_3.gestion_des_ensembles import ip_error, operations_ensembles
-from module_3.accumulation_dynamique import compter_occurrences, afficher_compteurs
+from module_3.accumulation_dynamique import compter_occurrences
+from module_3.accumulation_dynamique import afficher_compteurs
 from module_3.flux_et_boucles import detecter_force_brute, afficher_resultats
 
 # ==========================
@@ -181,7 +182,7 @@ for nom_regle, resultat in resultats_regles.items():
         case _:
             print(f"  {resultat}")
 
-#audit des variables globales de main.py
+# audit des variables globales de main.py
 audit(globals(), "variables globales de main.py")
 
 print("\n========== FIN DU TRAITEMENT ==========")
