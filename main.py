@@ -6,7 +6,7 @@ from donnees_test import logs_tests
 # ==========================
 
 from module_1.recup_logs import export_pc_logs
-from module_1.logs_1 import ligneByLigne, choixFichier
+from module_1.logs_1 import ligne_par_ligne, choix_fichier
 from module_1.parsing_modelisation import parsing_ligne
 
 # ==========================
@@ -55,7 +55,7 @@ if not txt_files:
     print("Aucun fichier disponible.")
     sys.exit()
 
-chemin = choixFichier(txt_files)
+chemin = choix_fichier(txt_files)
 
 if chemin is None:
     print("Arrêt du programme.")
@@ -68,7 +68,7 @@ if chemin is None:
 print("\n========== LECTURE ET PARSING ==========")
 
 # Lecture des lignes du fichier (générateur : une ligne à la fois)
-lignes = ligneByLigne(chemin)
+lignes = ligne_par_ligne(chemin)
 
 # Transformation des lignes brutes en dictionnaires
 logs = map(parsing_ligne, lignes)
@@ -174,7 +174,8 @@ for nom_regle, resultat in resultats_regles.items():
         case list():
             print(f"  {len(resultat)} log(s) trouvé(s)")
             for log in resultat:
-                print(f"  - {log.get('horodatage')} | {log.get('niveau')} | {log.get('message')}")
+                print(f"  - {log.get('horodatage')} | {log.get('niveau')}"
+                      f" | {log.get('message')}")
         case set() | frozenset():
             print(f"  {sorted(resultat) if resultat else 'aucune IP'}")
         case dict():

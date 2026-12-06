@@ -12,10 +12,16 @@ def normalisation(log):
             else:
                 if key != "horodatage":
                     log_nouveau[key] = log_nouveau[key].strip().lower()
-    # Nouvelle colonne en f-string qui résume les info importantes du string
-    # (à modifier une fois que module 1 sera fini et qu'on aura les données à
-    # mettre dans le résumé)
-    log_nouveau["resume"] = f"{log_nouveau.get('horodatage', '')} - {log_nouveau.get('niveau', '')} - {log_nouveau.get('source', '')} - {log_nouveau.get('evenement', '')} - {log_nouveau.get('utilisateur', '')} - {log_nouveau.get('connexion', '')} - {log_nouveau.get('message', '')}"
+    # Nouvelle colonne en f-string qui résume les infos importantes du log
+    log_nouveau["resume"] = (
+        f"{log_nouveau.get('horodatage', '')}"
+        f" - {log_nouveau.get('niveau', '')}"
+        f" - {log_nouveau.get('source', '')}"
+        f" - {log_nouveau.get('evenement', '')}"
+        f" - {log_nouveau.get('utilisateur', '')}"
+        f" - {log_nouveau.get('connexion', '')}"
+        f" - {log_nouveau.get('message', '')}"
+    )
     return log_nouveau
 
 

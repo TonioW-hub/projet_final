@@ -39,5 +39,12 @@ def apply_security_rules(*args, **kwargs):
 
 if __name__ == "__main__":
     from donnees_test import logs_tests
-    result = apply_security_rules(detecter_erreurs, detecter_blacklists, detecter_force_brute, logs=logs_tests, niveaux=["ERROR"], seuil=3)
+    result = apply_security_rules(
+        detecter_erreurs,
+        detecter_blacklists,
+        detecter_force_brute,
+        logs=logs_tests,
+        niveaux=["ERROR"],
+        seuil=3,
+    )
     print(result)

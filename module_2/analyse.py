@@ -16,8 +16,10 @@ def analyser_structure(element):
                 "contenu": log,
                 "evenement": evenement
             }
-    # Cas 3 : dictionnaire contenant une connexion
-        case {"connexion": (ip, port)} as log if ip is not None or port is not None:
+        # Cas 3 : dictionnaire contenant une connexion
+        case {"connexion": (ip, port)} as log if (
+            ip is not None or port is not None
+        ):
             return {
                 "type": "connexion",
                 "contenu": log,

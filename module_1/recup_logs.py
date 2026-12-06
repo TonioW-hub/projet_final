@@ -7,7 +7,7 @@
 
 Seuls des fichiers .txt sont produits dans data/, un événement par ligne :
 
-    horodatage | niveau | source | événement | utilisateur | ip | port | message
+    horodatage | niveau | source | événement | utilisateur | ip | port | msg
 """
 
 import json
@@ -27,12 +27,15 @@ PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 DATA_DIR: Path = PROJECT_ROOT / "data"
 
 # --- Windows : journaux exportés et requêtes XPath associées ---------------
+# Événements des 7 derniers jours (604 800 000 ms)
+LAST_7_DAYS_QUERY: str = (
+    "*[System[TimeCreated[timediff(@SystemTime) <= 604800000]]]"
+)
 WINDOWS_CHANNELS: dict[str, str] = {
     # Connexions réussies (4624) et échouées (4625) - admin requis
     "Security": "*[System[(EventID=4624 or EventID=4625)]]",
-    # Événements des 7 derniers jours (604 800 000 ms)
-    "System": "*[System[TimeCreated[timediff(@SystemTime) <= 604800000]]]",
-    "Application": "*[System[TimeCreated[timediff(@SystemTime) <= 604800000]]]",
+    "System": LAST_7_DAYS_QUERY,
+    "Application": LAST_7_DAYS_QUERY,
 }
 
 # --- Linux : fichiers texte classiques (selon la distribution) -------------
@@ -77,14 +80,14 @@ def format_line(
     timestamp: str, level: str, source: str, event: Any,
     user: Any, ip: Any, port: Any, message: Any,
 ) -> str:
-    """Construit une ligne texte normalisée à partir des champs d'un événement."""
+    """Construit une ligne texte normalisée à partir des champs."""
     message = _clean(message)[:MAX_MESSAGE_LENGTH]
     fields = (timestamp, level, source, event, user, ip, port, message)
     return SEPARATOR.join(map(_clean, fields))
 
 
 def write_txt(lines: Iterable[str], destination: Path) -> Path:
-    """Écrit les lignes une par une dans un .txt (rien n'est gardé en mémoire)."""
+    """Écrit les lignes une par une dans un .txt (rien gardé en mémoire)."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8") as output:
         for line in lines:
@@ -121,9 +124,16 @@ def iter_evtx_lines(path: Path, source: str) -> Iterator[str]:
                 level = WINDOWS_LEVELS.get(int(system.get("Level", 4)), "INFO")
             except (TypeError, ValueError):
                 level = "INFO"
-            provider = system.get("Provider", {}).get("#attributes", {}).get("Name")
+            provider = (
+                system.get("Provider", {})
+                .get("#attributes", {})
+                .get("Name")
+            )
             # Windows marque les échecs de connexion comme "information"
-            if provider == SECURITY_PROVIDER and event_id in WINDOWS_FAILURE_EVENTS:
+            if (
+                provider == SECURITY_PROVIDER
+                and event_id in WINDOWS_FAILURE_EVENTS
+            ):
                 level = "WARNING"
 
             data = event.get("EventData")
@@ -134,7 +144,8 @@ def iter_evtx_lines(path: Path, source: str) -> Iterator[str]:
             )
 
             yield format_line(
-                timestamp=record["timestamp"][:19] + "Z",  # précision : seconde
+                # précision : la seconde
+                timestamp=record["timestamp"][:19] + "Z",
                 level=level,
                 source=source,
                 event=event_id,
@@ -190,7 +201,7 @@ def windows_logs_to_txt() -> list[Path]:
 # ===========================================================================
 
 def iter_journald_lines(raw_lines: Iterable[str]) -> Iterator[str]:
-    """Générateur : transforme chaque événement JSON de journald en ligne texte."""
+    """Générateur : transforme chaque événement JSON de journald en ligne."""
     for raw in raw_lines:
         try:
             data = json.loads(raw)
@@ -215,7 +226,8 @@ def iter_journald_lines(raw_lines: Iterable[str]) -> Iterator[str]:
             level=level,
             source=data.get("_HOSTNAME", "linux"),
             event=data.get("SYSLOG_IDENTIFIER"),
-            user=None,  # l'utilisateur est dans le message : extrait au parsing
+            # l'utilisateur est dans le message : extrait au parsing
+            user=None,
             ip=None,
             port=None,
             message=message,
@@ -223,7 +235,7 @@ def iter_journald_lines(raw_lines: Iterable[str]) -> Iterator[str]:
 
 
 def journald_to_txt(days: int = 7) -> Path:
-    """Convertit directement la sortie de journalctl en .txt, sans fichier brut.
+    """Convertit la sortie de journalctl en .txt, sans fichier brut.
 
     Sans sudo, seuls les journaux de l'utilisateur sont visibles.
     """
@@ -243,7 +255,9 @@ def journald_to_txt(days: int = 7) -> Path:
         raise LogExportError("Commande 'journalctl' introuvable.") from exc
 
     if process.returncode != 0:
-        raise LogExportError(f"journalctl a échoué (code {process.returncode})")
+        raise LogExportError(
+            f"journalctl a échoué (code {process.returncode})"
+        )
     return destination
 
 
@@ -258,7 +272,8 @@ def copy_text_logs(candidates: Iterable[str] = LINUX_TEXT_LOGS) -> list[Path]:
         try:
             shutil.copyfile(source, destination)  # copie par blocs, pas en RAM
         except PermissionError:
-            print(f"[!] {source} ignoré : permission refusée (lancer avec sudo ?)")
+            print(f"[!] {source} ignoré : permission refusée "
+                  "(lancer avec sudo ?)")
             continue
         copied.append(destination)
         print(f"[+] {source} -> {destination.name}")
@@ -276,6 +291,7 @@ def linux_logs_to_txt() -> list[Path]:
             print(f"[!] journald ignoré : {exc}")
     files.extend(copy_text_logs())
     return files
+
 
 def export_pc_logs() -> list[Path]:
     """Récupère les journaux du PC en .txt selon le système d'exploitation."""

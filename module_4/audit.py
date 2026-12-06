@@ -4,4 +4,3 @@ def audit(variables, titre):
         for key, value in variables.items():
             if not key.startswith("__"):
                 f.write(f"{key:20} {type(value).__name__}\n")
-    return

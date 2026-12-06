@@ -1,5 +1,4 @@
 from module_1.logs_1 import lire_plusieurs
-import os
 
 
 def parsing_ligne(ligne):

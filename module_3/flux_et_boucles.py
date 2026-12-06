@@ -2,8 +2,14 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 
-def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fenetre_longue=timedelta(minutes=10), **kwargs):
-    """Classe chaque IP selon le temps qu'elle met à faire `seuil` échecs de connexion."""
+def detecter_force_brute(
+    logs,
+    seuil=5,
+    fenetre_courte=timedelta(minutes=1),
+    fenetre_longue=timedelta(minutes=10),
+    **kwargs,
+):
+    """Classe chaque IP selon le temps qu'elle met à faire `seuil` échecs."""
 
     # On regroupe les dates d'échec (4625) par IP
     echecs = defaultdict(list)
@@ -13,7 +19,8 @@ def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fen
         ip = log["connexion"][0]
         if ip is None:
             continue
-        echecs[ip].append(datetime.fromisoformat(log["horodatage"].replace("Z", "+00:00")))
+        horodatage = log["horodatage"].replace("Z", "+00:00")
+        echecs[ip].append(datetime.fromisoformat(horodatage))
 
     # Pour chaque IP, on fait glisser une fenêtre de `seuil` échecs
     resultats = {}
@@ -25,12 +32,14 @@ def detecter_force_brute(logs, seuil=5, fenetre_courte=timedelta(minutes=1), fen
             duree = dates[i + seuil - 1] - dates[i]
             if duree <= fenetre_courte:
                 niveau = "forte"
-                break                    # attaque confirmée, inutile d'aller plus loin
+                # attaque confirmée, inutile d'aller plus loin
+                break
             if duree <= fenetre_longue:
                 niveau = "faible"
             i += 1
         else:
-            print(f"[+] {ip} : analyse complète, pas d'attaque rapide détectée")
+            print(f"[+] {ip} : analyse complète, "
+                  "pas d'attaque rapide détectée")
         resultats[ip] = niveau
     return resultats
 

@@ -1,11 +1,11 @@
-def ligneByLigne(PATH):
-    with open(PATH, "r", encoding="utf-8") as f:
+def ligne_par_ligne(chemin):
+    with open(chemin, "r", encoding="utf-8") as f:
         for ligne in f:
             yield ligne.rstrip("\n")
 
 
-def multiLignes(PATH, n):
-    with open(PATH, "r", encoding="utf-8", errors="replace") as f:
+def lire_n_lignes(chemin, n):
+    with open(chemin, "r", encoding="utf-8", errors="replace") as f:
         for i, ligne in enumerate(f):
             if i >= n:
                 break
@@ -14,16 +14,16 @@ def multiLignes(PATH, n):
 
 def lire_plusieurs(chemins):
     for chemin in chemins:
-        yield from ligneByLigne(chemin)
+        yield from ligne_par_ligne(chemin)
 
 
-def multiFichiers(PATHS, n):
-    for path in PATHS:
-        yield from multiLignes(path, n)
-        print(f"\n\n\n\n[!] Fin du fichier {path}.\n\n\n\n")
+def lire_n_lignes_fichiers(chemins, n):
+    for chemin in chemins:
+        yield from lire_n_lignes(chemin, n)
+        print(f"\n\n\n\n[!] Fin du fichier {chemin}.\n\n\n\n")
 
 
-def choixFichier(txt_files):
+def choix_fichier(txt_files):
     while True:
         choix = input(
             "Types de lecture :\n"
@@ -38,9 +38,9 @@ def choixFichier(txt_files):
             print("Choix invalide. Veuillez réessayer.")
             continue
         if int(choix) == 1:
-            generateurs = [ligneByLigne(path) for path in txt_files]
-            for i, path in enumerate(txt_files):
-                print(f"Option {i}: {path}")
+            generateurs = [ligne_par_ligne(chemin) for chemin in txt_files]
+            for i, chemin in enumerate(txt_files):
+                print(f"Option {i}: {chemin}")
             while True:
                 choix = input(
                     "Fichier à lire (0, 1, 2, ...) ou q pour quitter : "
@@ -71,5 +71,5 @@ def choixFichier(txt_files):
                 print("Nombre de lignes invalide. Veuillez réessayer.")
                 continue
             print(f"Lecture de {nbr_lignes} lignes pour chaque fichier.")
-            for ligne in multiFichiers(txt_files, int(nbr_lignes)):
+            for ligne in lire_n_lignes_fichiers(txt_files, int(nbr_lignes)):
                 print(f"[+] {ligne}")

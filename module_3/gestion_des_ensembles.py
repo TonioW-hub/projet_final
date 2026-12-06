@@ -2,10 +2,12 @@ from module_2.analyse import analyser_structure
 from module_2.filtrage import filtrer_logs
 from module_2.normalisation import normalisation_logs
 
-BLACKLIST: frozenset[str] = frozenset({"192.168.1.15", "10.0.0.5", "203.0.113.66"})
+BLACKLIST: frozenset[str] = frozenset(
+    {"192.168.1.15", "10.0.0.5", "203.0.113.66"}
+)
 
 
-def ip_error(logs, graine: int = 42):
+def ip_error(logs):
     ip_erreurs: set[str] = set()
 
     # On parcourt les logs filtrés et normalisés pour détecter les erreurs
@@ -21,7 +23,9 @@ def ip_error(logs, graine: int = 42):
 
 
 # Fonctions pour effectuer des opérations sur les ensembles d'IP
-def operations_ensembles(ip_actives: set[str], blacklist: frozenset[str] = BLACKLIST) -> dict:
+def operations_ensembles(
+    ip_actives: set[str], blacklist: frozenset[str] = BLACKLIST
+) -> dict:
     return {
         "union": ip_actives | blacklist,
         "intersection": ip_actives & blacklist,
