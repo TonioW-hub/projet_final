@@ -1,6 +1,5 @@
-from collections import Counter
+from datetime import datetime
 import matplotlib.pyplot as plt
-
 from main import SourceLogs, FICHIER_TEST
 from module_3.accumulation_dynamique import compter_occurrences
 from module_3.flux_et_boucles import detecter_force_brute
@@ -59,8 +58,6 @@ plt.yticks([1, 2, 3], ["Aucune", "Faible", "Forte"])
 plt.tight_layout()
 plt.savefig("graphique_risque_ip.png")
 plt.show()
-
-from datetime import datetime
 
 # 3. Chronologie des échecs de connexion (événement 4625)
 

@@ -14,6 +14,8 @@ def detecter_force_brute(
     # On regroupe les dates d'échec (4625) par IP
     echecs = defaultdict(list)
     for log in logs:
+        if log is None or log.get("evenement") != "4625":
+            continue
         connexion = log.get("connexion")
         if not connexion or connexion[0] is None:
             continue

@@ -2,7 +2,6 @@ from datetime import datetime
 from pathlib import Path
 from collections import defaultdict
 import types
-from typing import Any
 
 RAPPORT: Path = Path(__file__).resolve().parent.parent / "audit_report.txt"
 
@@ -22,6 +21,7 @@ def audit(variables, titre):
                     f.write(f"{key:20} {type(value).__name__}\n")
     except Exception as e:
         print(f"[!] écriture du rapport d'audit : {e}")
+
 
 def categorie(valeur):
     match valeur:

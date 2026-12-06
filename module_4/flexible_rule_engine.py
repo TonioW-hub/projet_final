@@ -1,4 +1,3 @@
-from module_3.flux_et_boucles import detecter_force_brute
 from module_3.gestion_des_ensembles import BLACKLIST
 from module_4.audit import audit
 
