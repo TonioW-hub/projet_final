@@ -26,7 +26,7 @@ def detecter_erreurs(logs, **kwargs):
 def apply_security_rules(*args, **kwargs):
     try:
         logs = kwargs.pop("logs")
-    except KeyError as e:
+    except KeyError:
         print("[!] Argument 'logs' manquant : aucune règle appliquée")
         return {}
     final_result = {}
@@ -44,16 +44,3 @@ def apply_security_rules(*args, **kwargs):
             final_result[nom] = resultat
     audit(locals(), "variables locales de apply_security_rules")
     return final_result
-
-
-if __name__ == "__main__":
-    from donnees_test import logs_tests
-    result = apply_security_rules(
-        detecter_erreurs,
-        detecter_blacklists,
-        detecter_force_brute,
-        logs=logs_tests,
-        niveaux=["ERROR"],
-        seuil=3,
-    )
-    print(result)

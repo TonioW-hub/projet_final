@@ -47,6 +47,7 @@ from module_4.flexible_rule_engine import (
     detecter_blacklists,
 )
 from module_4.audit import audit
+from module_4.audit import nouveau_rapport
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parent
 FICHIER_TEST: Path = PROJECT_ROOT / "tests" / "logs_test.txt"
@@ -203,6 +204,7 @@ def analyse_securite(logs: Iterable[dict[str, Any]]) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     """Lance le pipeline complet et renvoie le code de sortie."""
     args = lire_arguments(argv)
+    nouveau_rapport()
 
     if args.pc:
         chemins = choisir_fichier_pc()
