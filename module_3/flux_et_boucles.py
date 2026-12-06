@@ -14,13 +14,17 @@ def detecter_force_brute(
     # On regroupe les dates d'échec (4625) par IP
     echecs = defaultdict(list)
     for log in logs:
-        if log is None or log.get("evenement") != "4625":
+        connexion = log.get("connexion")
+        if not connexion or connexion[0] is None:
             continue
-        ip = log["connexion"][0]
-        if ip is None:
+        horodatage = (log.get("horodatage") or "").replace("Z", "+00:00")
+        try:
+            date = datetime.fromisoformat(horodatage)
+        except ValueError:
+            print(f"[!] Horodatage invalide ignoré : {log.get('horodatage')}")
             continue
-        horodatage = log["horodatage"].replace("Z", "+00:00")
-        echecs[ip].append(datetime.fromisoformat(horodatage))
+        else:
+            echecs[connexion[0]].append(date)
 
     # Pour chaque IP, on fait glisser une fenêtre de `seuil` échecs
     resultats = {}

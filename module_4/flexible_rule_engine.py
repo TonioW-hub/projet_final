@@ -27,12 +27,21 @@ def apply_security_rules(*args, **kwargs):
     try:
         logs = kwargs.pop("logs")
     except KeyError as e:
-        print(f"Erreur lors de l'application des règles de sécurité : {e}")
+        print("[!] Argument 'logs' manquant : aucune règle appliquée")
         return {}
     final_result = {}
     for rule in args:
-        resultat = rule(logs, **kwargs)
-        final_result[rule.__name__] = resultat
+        if not callable(rule):
+            print(f"[!] {rule!r} n'est pas une fonction.")
+            continue
+        nom = getattr(rule, "__name__", repr(rule))
+        try:
+            resultat = rule(logs, **kwargs)
+        except Exception as e:
+            print(f"[!] La règle {nom} a écouhé : {e!r}")
+            final_result[nom] = e
+        else:
+            final_result[nom] = resultat
     audit(locals(), "variables locales de apply_security_rules")
     return final_result
 

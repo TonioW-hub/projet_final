@@ -1,7 +1,10 @@
 def ligne_par_ligne(chemin):
-    with open(chemin, "r", encoding="utf-8") as f:
-        for ligne in f:
-            yield ligne.rstrip("\n")
+    try:
+        with open(chemin, "r", encoding="utf-8") as f:
+            for ligne in f:
+                yield ligne.rstrip("\n")
+    except FileNotFoundError:
+        print(f"[!] Fichier introuvable : {chemin}")
 
 
 def lire_n_lignes(chemin, n):
