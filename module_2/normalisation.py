@@ -2,6 +2,11 @@
 
 
 def normalisation(log):
+    if isinstance(log, str):
+        return log.strip()
+    if isinstance(log, tuple):
+        return tuple(v.strip() if isinstance(v, str) else v for v in log)
+
     log_nouveau = log.copy()
     # Nettoyage des données ; on supprime les espaces et on met en minuscule
     # pour tous les champs string

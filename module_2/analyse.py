@@ -10,14 +10,14 @@ def analyser_structure(element):
                 "contenu": ligne
             }
         # Cas 2 : dictionnaire contenant une erreur
-        case {"niveau": "ERROR", "evenement": evenement} as log:
+        case {"niveau": "ERROR" | "CRITICAL", "evenement": evenement} as log:
             return {
                 "type": "erreur",
                 "contenu": log,
                 "evenement": evenement
             }
         # Cas 3 : dictionnaire contenant une connexion
-        case {"connexion": (ip, port)} as log if (
+        case {"connexion": (ip, port, protocole)} as log if (
             ip is not None or port is not None
         ):
             return {
@@ -33,11 +33,13 @@ def analyser_structure(element):
                 "contenu": log
             }
         # Cas 5 : tuple seul
-        case (ip, port):
+        case (ip, port, protocole):
             return {
                 "type": "connexion",
                 "ip": ip,
-                "port": port
+                "port": port,
+                "protocole": protocole,
+                "contenu": element
             }
         # Cas 6 : format non reconnu
         case _:

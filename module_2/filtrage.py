@@ -10,9 +10,8 @@ user_id_valide = lambda log: log.get("utilisateur")
 
 def filtrer_logs(logs):
     return filter(
-        lambda log: isinstance(log, dict)
-        and date_valide(log)
-        and niveau_valide(log)
-        and source_valide(log),
+        lambda log: (isinstance(log, (str, tuple)) and bool(log))
+        or (isinstance(log, dict) and date_valide(log)
+            and niveau_valide(log) and source_valide(log)),
         logs
     )

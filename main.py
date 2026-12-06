@@ -74,10 +74,12 @@ class SourceLogs:
 
     def __iter__(self) -> Iterator[dict[str, Any]]:
         # yield from (lire_plusieurs) -> parsing en dictionnaire (map)
-        # -> suppression des lignes non parsées, qui valent None (filter)
+        # -> suppression des lignes non parsées
         lignes = lire_plusieurs(self.chemins)
         logs = filter(None, map(parsing_ligne, lignes))
-        return filtrer_logs(logs) if self.filtrer else logs
+        if not self.filtrer:
+            return logs
+        return filter(lambda log: isinstance(log, dict), filtrer_logs(logs))
 
 
 def lire_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
