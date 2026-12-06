@@ -2,7 +2,7 @@
 
 Projet final de Python (ING3 APP, ECE).
 
-Le programme récupère les journaux d'événements du PC sur lequel il est lancé (Windows ou Linux), les convertit en fichiers .txt dans le dossier `data/` (un événement par ligne), puis les lit, les parse, les filtre et les normalise. Une analyse de sécurité (IP blacklistées, force brute, moteur de règles) est ensuite lancée sur un jeu de données de test (`donnees_test.py`).
+Le programme récupère les journaux d'événements du PC sur lequel il est lancé (Windows ou Linux), les convertit en fichiers .txt dans le dossier `data/` (un événement par ligne), puis les lit, les parse, les filtre et les normalise. Une analyse de sécurité (IP blacklistées, force brute, moteur de règles) est ensuite lancée sur les mêmes logs. Un jeu de données de test (`tests/logs_test.txt`) permet de lancer tout le pipeline sans récupérer les journaux du PC.
 
 ## Avancement
 
@@ -90,25 +90,50 @@ pip install -r requirements.txt
 
 ## Utilisation
 
-Sous Windows, depuis un terminal lancé en administrateur :
+### Jeu de données de test (mode par défaut)
+
+Pour lancer tout le pipeline (modules 1 à 4) sur le jeu de test fourni, sans menu ni droits administrateur, sur n'importe quel système :
 
 ```bash
 python main.py
 ```
 
+`tests/logs_test.txt` contient des erreurs avec IP, des tentatives de force brute (forte, faible et non suspecte), un payload JSON, des lignes brutes et vides, ainsi que des lignes invalides qui doivent être filtrées.
+
+Un ou plusieurs autres fichiers au même format peuvent être donnés ; ils sont lus les uns après les autres avec `yield from` :
+
+```bash
+python main.py --test fichier1.txt fichier2.txt
+```
+
+### Journaux du PC
+
+Sous Windows, depuis un terminal lancé en administrateur :
+
+```bash
+python main.py --pc
+```
+
 Sous Linux, avec `sudo` pour avoir accès à tous les journaux, en appelant directement le Python de l'environnement (un simple `sudo python` utiliserait le Python du système, qui n'a pas `evtx`, et le programme s'arrêterait dès l'import) :
 
 ```bash
-sudo env/bin/python main.py
+sudo env/bin/python main.py --pc
 ```
 
-Le programme :
+En mode `--pc`, le programme récupère les journaux du PC dans `data/`, puis affiche un menu pour lire les fichiers ligne par ligne et choisir celui à traiter (`t`).
 
-1. récupère les journaux du PC dans `data/` ;
-2. affiche un menu pour lire les fichiers ligne par ligne, puis choisir celui à traiter (`t`) ;
-3. lit, parse, filtre, normalise et analyse ce fichier (modules 1 et 2) ;
-4. lance l'analyse de sécurité sur le jeu de test `donnees_test.py` (modules 3 et 4) ;
-5. écrit le rapport d'audit des variables dans `audit_report.txt`.
+### Déroulement
+
+Dans les deux modes, le programme :
+
+1. lit les fichiers ligne par ligne (générateurs) et parse chaque ligne en dictionnaire (module 1) ;
+2. filtre, normalise et route les logs avec `match-case` (module 2) ;
+3. lance l'analyse de sécurité sur les logs valides : IP et ensembles, compteurs, force brute (module 3), puis moteur de règles (module 4) ;
+4. écrit le rapport d'audit des variables dans `audit_report.txt`.
+
+Les fichiers sont relus à chaque étape au lieu d'être gardés en mémoire.
+
+`python main.py -h` affiche l'aide des options.
 
 Pour tester un module seul, il faut le lancer depuis la racine du projet avec `-m` (les dossiers sont séparés par des points) :
 
@@ -121,8 +146,10 @@ python -m module_4.flexible_rule_engine
 ```
 projet_final/
 ├── main.py                  # point d'entrée
-├── donnees_test.py          # jeu de données de test (modules 3 et 4)
+├── donnees_test.py          # jeu de test Python (tests du module 4 seul)
 ├── requirements.txt
+├── tests/
+│   └── logs_test.txt        # jeu de données de test utilisé par main.py
 ├── module_1/                # ingestion des journaux
 │   ├── __init__.py
 │   ├── recup_logs.py
