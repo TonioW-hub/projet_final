@@ -1,4 +1,5 @@
 from module_1.logs_1 import lire_plusieurs
+import json
 
 PROTOCOLES = {"22": "SSH", "53": "DNS", "80": "HTTP", "443": "HTTPS",
               "445": "SMB", "3389": "RDP"}
@@ -19,6 +20,14 @@ def parsing_ligne(ligne):
     port = dictionnaire.pop("port")
     dictionnaire["connexion"] = (dictionnaire.pop("ip"), port,
                                  PROTOCOLES.get(port))
+    message = dictionnaire.get("message")
+    try:
+        donnes = json.loads(message)
+    except (json.JSONDecodeError, TypeError):
+        dictionnaire["payload"] = message
+    else:
+        dictionnaire["payload"] = donnes if isinstance(donnes, dict) \
+            else message
     return dictionnaire
 
 

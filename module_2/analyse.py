@@ -9,6 +9,14 @@ def analyser_structure(element):
                 "type": "log_brut",
                 "contenu": ligne
             }
+        # Cas 2 bis : erreur avec un code dans le payload JSON
+        case {"niveau": "ERROR" | "CRITICAL",
+              "payload": {"code": code}} as log:
+            return {
+                "type": "erreur",
+                "contenu": log,
+                "code": code
+            }
         # Cas 2 : dictionnaire contenant une erreur
         case {"niveau": "ERROR" | "CRITICAL", "evenement": evenement} as log:
             return {
