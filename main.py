@@ -4,11 +4,14 @@ Utilisation :
     python main.py                       # jeu de test fourni
     python main.py --test F1.txt F2.txt  # un ou plusieurs autres fichiers
     python main.py --pc                  # journaux du PC (menu interactif)
+
+Un menu permet ensuite de choisir le module à lancer. Avec --auto, tous les
+modules sont lancés à la suite, sans menu.
 """
 
 import argparse
 import sys
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -104,6 +107,11 @@ def lire_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help=("récupère les journaux du PC (admin/sudo conseillé) puis "
               "propose un menu pour choisir le fichier à traiter"),
     )
+    parser.add_argument(
+        "--auto",
+        action="store_true",
+        help="lance tous les modules à la suite, sans afficher le menu",
+    )
     args = parser.parse_args(argv)
 
     if not args.pc:
@@ -129,14 +137,24 @@ def choisir_fichier_pc() -> list[Path] | None:
     return None if chemin is None else [Path(chemin)]
 
 
-def traitement_modules_1_2(logs: Iterable[dict[str, Any]]) -> None:
-    """Modules 1 et 2 : filtrage, normalisation et routage des logs."""
-    print("\n========== MODULES 1 ET 2 : LECTURE, PARSING, FILTRAGE, "
-          "NORMALISATION ==========")
+def module_1(logs: Iterable[Any]) -> None:
+    """Module 1 : lecture ligne par ligne et parsing de chaque ligne."""
+    print("\n========== MODULE 1 : LECTURE ET PARSING ==========")
+    nb_elements = 0
+    for element in logs:
+        nb_elements += 1
+        # dict, tuple de connexion ou chaîne brute selon la ligne lue
+        print(f"[{type(element).__name__}] {element}")
+    print(f"\n{nb_elements} élément(s) lu(s) et parsé(s).")
+
+
+def module_2(logs: Iterable[Any]) -> None:
+    """Module 2 : filtrage, normalisation et routage des logs."""
+    print("\n========== MODULE 2 : FILTRAGE, NORMALISATION, "
+          "ROUTAGE (match-case) ==========")
     # Tout est paresseux : chaque log traverse la chaîne un par un
     logs_normalises = normalisation_logs(filtrer_logs(logs))
 
-    print("\n========== ANALYSE DES STRUCTURES (match-case) ==========")
     nb_logs = 0
     for resultat in map(analyser_structure, logs_normalises):
         if resultat is not None:
@@ -148,8 +166,8 @@ def traitement_modules_1_2(logs: Iterable[dict[str, Any]]) -> None:
     print(f"\n{nb_logs} log(s) valide(s) après filtrage.")
 
 
-def analyse_securite(logs: Iterable[dict[str, Any]]) -> None:
-    """Modules 3 et 4 : ensembles, compteurs, force brute, moteur de règles.
+def module_3(logs: Iterable[dict[str, Any]]) -> None:
+    """Module 3 : IP et ensembles, compteurs, détection de force brute.
 
     `logs` doit pouvoir être parcouru plusieurs fois (SourceLogs).
     """
@@ -172,6 +190,9 @@ def analyse_securite(logs: Iterable[dict[str, Any]]) -> None:
     print("\n========== MODULE 3 : DÉTECTION DE FORCE BRUTE ==========")
     afficher_resultats(detecter_force_brute(logs))
 
+
+def module_4(logs: Iterable[dict[str, Any]]) -> None:
+    """Module 4 : moteur de règles de sécurité et audit des variables."""
     print("\n========== MODULE 4 : MOTEUR DE RÈGLES ==========")
     # Les règles sont passées comme des fonctions (*args),
     # les logs et les réglages comme des arguments nommés (**kwargs)
@@ -200,9 +221,64 @@ def analyse_securite(logs: Iterable[dict[str, Any]]) -> None:
             case _:
                 print(f"  {resultat}")
 
+    # audit des variables globales de main.py
+    audit(globals(), "variables globales de main.py")
+    print("\nAudit des variables écrit dans audit_report.txt")
+
+
+# Choix du menu -> (libellé, fonction du module, logs filtrés ou non).
+# Les modules 3 et 4 ne reçoivent que les logs valides (filtre du module 2).
+MODULES: dict[str, tuple[str, Callable[[Any], None], bool]] = {
+    "1": ("Module 1 - Lecture et parsing", module_1, False),
+    "2": ("Module 2 - Filtrage, normalisation, routage", module_2, False),
+    "3": ("Module 3 - Ensembles, compteurs, force brute", module_3, True),
+    "4": ("Module 4 - Moteur de règles, audit", module_4, True),
+}
+
+
+def lancer_module(choix: str, chemins: Sequence[Path]) -> None:
+    """Lance le module correspondant au choix du menu."""
+    _, fonction, filtrer = MODULES[choix]
+    fonction(SourceLogs(chemins, filtrer=filtrer))
+
+
+def lancer_tout(chemins: Sequence[Path]) -> None:
+    """Lance les quatre modules à la suite."""
+    for choix in MODULES:
+        lancer_module(choix, chemins)
+
+
+def menu_modules(chemins: Sequence[Path]) -> None:
+    """Affiche le menu et lance le module choisi, jusqu'à 'q'."""
+    while True:
+        print("\n========== MENU ==========")
+        for choix, (libelle, _, _) in MODULES.items():
+            print(f"{choix}. {libelle}")
+        print("5. Tout lancer")
+        print("q. Quitter")
+        try:
+            choix = input("Votre choix : ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+
+        try:
+            match choix:
+                case "q":
+                    return
+                case "5":
+                    lancer_tout(chemins)
+                case _ if choix in MODULES:
+                    lancer_module(choix, chemins)
+                case _:
+                    print("Choix invalide.")
+        except KeyboardInterrupt:
+            print("\nInterrompu, retour au menu.")
+
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Lance le pipeline complet et renvoie le code de sortie."""
+    """Choisit les fichiers puis lance les modules, et renvoie le code
+    de sortie."""
     args = lire_arguments(argv)
     nouveau_rapport()
 
@@ -218,12 +294,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     for chemin in chemins:
         print(f"  - {chemin}")
 
-    traitement_modules_1_2(SourceLogs(chemins))
-    # Seuls les logs valides (filtrés par le module 2) sont analysés
-    analyse_securite(SourceLogs(chemins, filtrer=True))
-
-    # audit des variables globales de main.py
-    audit(globals(), "variables globales de main.py")
+    if args.auto:
+        lancer_tout(chemins)
+    else:
+        menu_modules(chemins)
 
     print("\n========== FIN DU TRAITEMENT ==========")
     return 0
@@ -231,3 +305,4 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+    

@@ -118,12 +118,28 @@ pip install -r requirements.txt
 
 ## Utilisation
 
+### Menu des modules
+
+Une fois les fichiers choisis, le programme affiche un menu pour lancer le module de son choix :
+
+```
+1. Module 1 - Lecture et parsing
+2. Module 2 - Filtrage, normalisation, routage
+3. Module 3 - Ensembles, compteurs, force brute
+4. Module 4 - Moteur de règles, audit
+5. Tout lancer
+q. Quitter
+```
+
+Avec l'option `--auto`, les quatre modules sont lancés à la suite, sans menu.
+
 ### Jeu de données de test (mode par défaut)
 
-Pour lancer tout le pipeline (modules 1 à 4) sur le jeu de test fourni, sans menu ni droits administrateur, sur n'importe quel système :
+Pour travailler sur le jeu de test fourni, sans droits administrateur, sur n'importe quel système :
 
 ```bash
-python main.py
+python main.py          # menu des modules
+python main.py --auto   # tout le pipeline d'une seule commande
 ```
 
 `tests/logs_test.txt` contient des erreurs avec IP, des tentatives de force brute (forte, faible et non suspecte), des payloads JSON, des tuples de connexion, des lignes brutes et vides, ainsi que des lignes invalides qui doivent être filtrées.
@@ -148,16 +164,16 @@ Sous Linux, avec `sudo` pour avoir accès à tous les journaux, en appelant dire
 sudo env/bin/python main.py --pc
 ```
 
-En mode `--pc`, le programme récupère les journaux du PC dans `data/`, puis affiche un menu pour lire les fichiers ligne par ligne et choisir celui à traiter (`t`).
+En mode `--pc`, le programme récupère les journaux du PC dans `data/`, puis affiche un menu pour lire les fichiers ligne par ligne et choisir celui à traiter (`t`). Le menu des modules s'affiche ensuite.
 
 ### Déroulement
 
-Dans les deux modes, le programme :
+Avec le choix « Tout lancer » ou l'option `--auto`, le programme :
 
 1. lit les fichiers ligne par ligne (générateurs) et transforme chaque ligne en dictionnaire, tuple de connexion ou chaîne brute (module 1) ;
 2. filtre, normalise et route les trois formats avec `match-case` (module 2) ;
 3. lance l'analyse de sécurité sur les dictionnaires valides : IP et ensembles, compteurs, force brute (module 3), puis moteur de règles (module 4) ;
-4. écrit le rapport d'audit des variables dans `audit_report.txt`, recréé à chaque lancement.
+4. écrit le rapport d'audit des variables dans `audit_report.txt`, recréé à chaque lancement (module 4).
 
 Les fichiers sont relus à chaque étape au lieu d'être gardés en mémoire.
 
@@ -177,7 +193,7 @@ Le rapport `rapport_projet_python.ipynb` présente le projet module par module e
 
 ```
 projet_final/
-├── main.py                       # point d'entrée (options --test et --pc)
+├── main.py                       # point d'entrée (menu, options --test, --pc et --auto)
 ├── graphiques.py                 # génération des graphiques
 ├── rapport_projet_python.ipynb   # rapport de synthèse
 ├── graphique_niveaux.png         # graphiques générés par graphiques.py
